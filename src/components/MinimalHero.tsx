@@ -8,14 +8,44 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { smoothEasing } from '@/lib/animations';
 
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.2,
+    },
+  },
 };
 
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: smoothEasing } },
+const itemVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: smoothEasing,
+    },
+  },
+};
+
+const buttonVariants = {
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.8,
+      ease: smoothEasing,
+    },
+  },
+  hover: {
+    y: -4,
+    transition: { duration: 0.2 },
+  },
 };
 
 export default function MinimalHero() {
@@ -27,16 +57,24 @@ export default function MinimalHero() {
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-  // Gentle parallax on the image; disabled when the user prefers reduced motion.
-  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', reduceMotion ? '0%' : '12%']);
+
+  const imageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    ['0%', reduceMotion ? '0%' : '15%']
+  );
 
   return (
     <section
       ref={sectionRef}
       className="relative min-h-[92vh] md:min-h-screen w-full overflow-hidden bg-[var(--color-background-main)]"
     >
-      {/* Full-bleed warm imagery, bleeding in from the right */}
-      <motion.div aria-hidden="true" style={{ y: imageY }} className="absolute inset-0 z-0">
+      {/* Background imagery with parallax */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: imageY }}
+        className="absolute inset-0 z-0"
+      >
         <Image
           src="/images/nature_hero.webp"
           alt=""
@@ -55,41 +93,35 @@ export default function MinimalHero() {
         />
       </motion.div>
 
-      {/* Sand scrim — keeps the left readable, lets the photo breathe on the right */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-10 bg-gradient-to-r from-[var(--color-background-main)] via-[var(--color-background-main)]/85 md:via-[var(--color-background-main)]/70 to-transparent"
-      />
-      {/* Mobile bottom-up scrim for legibility */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-10 md:hidden bg-gradient-to-t from-[var(--color-background-main)] via-[var(--color-background-main)]/60 to-transparent"
-      />
-
-      {/* Content */}
-      <div className="relative z-20 mx-auto flex min-h-[92vh] md:min-h-screen max-w-7xl flex-col justify-center px-6 md:px-16">
-        <motion.div initial="hidden" animate="visible" variants={container} className="max-w-3xl">
-          {/* Eyebrow */}
-          <motion.p
-            variants={item}
-            className="text-mono mb-6 text-[var(--color-accent-clay-dark)]"
-          >
-            {t('eyebrow')}
-          </motion.p>
-
-          {/* Headline (single h1 on the page) */}
+      {/* Centered content */}
+      <div className="relative z-20 mx-auto flex min-h-[92vh] md:min-h-screen w-full flex-col items-center justify-center px-6 md:px-12">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={containerVariants}
+          className="text-center max-w-3xl"
+        >
+          {/* Main headline */}
           <motion.h1
-            variants={item}
-            className="mb-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black leading-[0.98] tracking-tight text-[var(--color-text-main)]"
+            variants={itemVariants}
+            className="mb-6 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-white"
           >
             {t('titleLine1')}
             <br />
             {t('titleLine2')}{' '}
-            <span className="relative whitespace-nowrap">
+            <span className="relative inline-block whitespace-nowrap">
               {t('highlight')}
-              <span
+              <motion.span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-1 md:bottom-2 h-[0.12em] bg-[var(--color-accent-clay)]"
+                className="absolute inset-x-0 bottom-1 md:bottom-2 h-[0.1em] bg-[var(--color-accent-green)]"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{
+                  delay: 0.6,
+                  duration: 0.8,
+                  ease: smoothEasing,
+                }}
+                style={{ originX: 'left' }}
               />
             </span>
             .
@@ -97,26 +129,29 @@ export default function MinimalHero() {
 
           {/* Subheading */}
           <motion.p
-            variants={item}
-            className="mb-10 max-w-xl text-base md:text-xl font-light leading-relaxed text-[var(--color-text-secondary)]"
+            variants={itemVariants}
+            className="mb-12 text-base md:text-lg leading-relaxed text-white/85"
           >
             {t('subtitle')}
           </motion.p>
 
-          {/* CTAs */}
-          <motion.div variants={item} className="flex flex-col sm:flex-row gap-4">
+          {/* Primary CTA button */}
+          <motion.div
+            variants={buttonVariants}
+            whileHover="hover"
+            className="inline-block"
+          >
             <Link
               href="/contact"
-              className="btn-base btn-clay group justify-center transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-[var(--color-accent-green)] text-white font-semibold rounded-lg transition-all duration-300 hover:opacity-90 hover:shadow-xl"
             >
               {t('ctaPrimary')}
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/work"
-              className="btn-base btn-ghost justify-center"
-            >
-              {t('ctaSecondary')}
+              <motion.div
+                whileHover={{ x: 2 }}
+                transition={{ duration: 0.2 }}
+              >
+                <ArrowRight size={18} />
+              </motion.div>
             </Link>
           </motion.div>
         </motion.div>
@@ -125,11 +160,15 @@ export default function MinimalHero() {
       {/* Scroll indicator */}
       <motion.div
         aria-hidden="true"
-        animate={reduceMotion ? undefined : { y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={reduceMotion ? {} : { y: [0, 12, 0] }}
+        transition={{
+          duration: 2.5,
+          repeat: Infinity,
+          repeatType: 'loop' as const,
+        }}
         className="absolute bottom-8 left-1/2 z-20 hidden -translate-x-1/2 md:block"
       >
-        <ChevronDown className="h-6 w-6 text-[var(--color-text-muted)]" />
+        <ChevronDown className="h-5 w-5 text-white/60" />
       </motion.div>
     </section>
   );
